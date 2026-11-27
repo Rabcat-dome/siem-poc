@@ -408,12 +408,29 @@ High ส่งทั้ง Email และ Webhook ส่วน Medium/Low ส�
 
 ## ปิด / ล้างข้อมูล
 
+หยุด POC โดยเก็บข้อมูลไว้:
+
 ```bash
 docker compose down
 ```
 
-ล้างข้อมูลทั้งหมดเพื่อเริ่มใหม่:
+ล้างข้อมูลทั้งหมดเพื่อเริ่มใหม่ (ลบ volume ที่ตั้งชื่อ และ volume ไม่มีชื่อที่ image ของ Graylog กับ MongoDB สร้างเอง):
 
 ```bash
 docker compose down -v
+```
+
+คืน resource ทั้งหมดของ POC (container, volume, network และ image ที่ POC ใช้) ถ้าเคยรัน traffic generator ให้ `down` ในโฟลเดอร์ `traffic-generator/` ด้วย:
+
+```bash
+docker compose down -v --rmi all
+```
+
+ถ้าลบ container ด้วยวิธีอื่น (เช่นจากหน้า Docker Desktop) volume จะค้างอยู่ ดูได้ด้วย `docker volume ls --filter label=com.docker.compose.project=siem-poc` และลบด้วย `docker volume rm <ชื่อ>` ส่วนไฟล์ในเครื่องที่ไม่ได้อยู่ใน git คือ `.env`, `tls/`, `tls-ca/` และ `reports/`
+
+ถอด production ออกจากเครื่อง (ทำ backup และเก็บ `tls-ca/` ไว้นอกเครื่องก่อน เพราะคำสั่งที่สองลบ log ที่ค้นได้ 90 วันและ config ของ Graylog ส่วน archive บน Synology ไม่ถูกลบ):
+
+```bash
+sudo deploy/install.sh --uninstall
+docker compose -f docker-compose.prod.yml down -v --rmi all
 ```

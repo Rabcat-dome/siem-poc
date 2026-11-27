@@ -366,6 +366,18 @@ RAM: ≤ 50 EPS ใช้ 8 GB รวม (OpenSearch heap 2 GB, Graylog heap 1�
 5. สำหรับ incident ตัวอย่าง ทีมตอบได้ภายใน 1 นาทีจาก dashboard ว่า ใคร / เครื่องไหน / จาก zone ไหน / ไปที่ไหน / rule ไหน
 6. ทีมสาธิต walkthrough แบบที่จะทำให้ auditor ดูได้ (alert → สืบสวน → หลักฐาน)
 
+**ผลทดสอบรอบแรก (2026-10-24, commit `dd7ed64`)** บน MacBook Pro M2 Max ที่ให้ Docker Desktop ใช้ RAM 8 GB ล้างข้อมูลด้วย `docker compose down -v` แล้วขึ้นใหม่ ขึ้นระบบและ provision เสร็จใน ~33 วินาที stack ใช้ RAM ~2.7 GB
+
+| ข้อ | ผล | รายละเอียด |
+|---|---|---|
+| 1 | ✅ | ส่ง log จนค้นเจอใน 0.9–2.6 วินาที ทั้ง UDP และ TCP (เกณฑ์ 10 วินาที) |
+| 2 | ✅ | pipeline test 53/53 และไม่มี `gl2_processing_error` |
+| 3 | ✅ | `viz_check.py --hours 1`: FAIL 0, WARN 1 (IAM-03 เกิดเฉพาะ 19:00–07:59), 35 widget, 25 `event_type`, field who / what / where ครบ 100% |
+| 4 | ✅ 20/20 | 18 alert เกิดภายใน 18–19 วินาทีหลัง `--play all`, email ถึงภายใน 31 วินาที, webhook ภายใน 30 วินาที; OPS-01 เกิด 307 วินาทีหลังหยุด simulator (email/webhook ตามมา 4 วินาที); IAM-03 ทดสอบเวลา 01:08 ของ 2026-10-25 (event +40 วินาที, email +45 วินาที) |
+| 5–6 | ⏳ | ยังไม่ได้ทำกับทีม บทซ้อมพร้อมแล้ว |
+
+ข้อ 4 วัดก่อน commit `0476e48` ซึ่งเปลี่ยนรอบตรวจของ alert (หมายเหตุใต้ตารางหัวข้อ 6) WEB-01, WEB-02 และ NET-04 จึงยังไม่ได้วัดกับรอบตรวจแบบใหม่ ให้รันข้อ 4 ซ้ำเมื่อขึ้นระบบบน environment ใหม่ และรันซ้อมด้วย `SCENARIO_RATE=0` เพราะค่าตั้งต้นทำให้หน้า Alerts มี alert ราว 186 รายการใน 20 นาที
+
 บทซ้อมของข้อ 5–6 (drill 3 incident พร้อมคำตอบที่ถูก, ขั้นตอน walkthrough และหลักฐานที่ต้องเก็บ) อยู่ใน [WALKTHROUGH.md](WALKTHROUGH.md)
 
 ## 11. Roadmap
